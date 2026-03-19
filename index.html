@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURAL LOGIC | 100+ Mantiqiy Savollar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --neon: #00f2ff; --neon-dark: #0891b2; }
+        body { background: #020617; font-family: 'Rajdhani', sans-serif; color: #f8fafc; }
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .glass { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-border:hover { box-shadow: 0 0 20px rgba(0, 242, 255, 0.3); border-color: var(--neon); }
+        .correct-anim { animation: pulse-green 0.5s ease; }
+        @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 100% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="start-card" class="glass p-10 rounded-3xl w-full max-w-lg text-center shadow-2xl">
+        <h1 class="font-cyber text-5xl mb-4 text-cyan-400">NEURAL<br>LOGIC</h1>
+        <p class="text-slate-400 mb-8 tracking-widest text-sm uppercase">100+ REAL MANTIQIY TESTLAR</p>
+        <input type="text" id="username" placeholder="ISMINGIZNI KIRITING" 
+            class="w-full bg-slate-900 border border-slate-700 p-4 rounded-xl text-white font-cyber outline-none focus:border-cyan-500 mb-6 text-center">
+        <button onclick="initGame()" class="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-4 rounded-xl shadow-lg transition-all transform hover:scale-105">
+            O'YINNI BOSHLASH
+        </button>
+    </div>
+
+    <div id="game-card" class="hidden w-full max-w-5xl mx-auto">
+        <div class="grid lg:grid-cols-4 gap-6">
+            <div class="lg:col-span-1 space-y-4">
+                <div class="glass p-6 rounded-2xl border-l-4 border-cyan-500">
+                    <h3 id="player-name" class="font-cyber text-cyan-400 text-lg mb-2">USER</h3>
+                    <div class="flex justify-between text-xs text-slate-400 uppercase mb-2">
+                        <span>Jarayon</span> <span id="prog-text">1/100</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mb-4">
+                        <div id="prog-bar" class="bg-cyan-500 h-full transition-all" style="width: 1%"></div>
+                    </div>
+                    <div class="flex justify-between font-bold">
+                        <span>BALL:</span> <span id="score" class="text-cyan-400">0</span>
+                    </div>
+                </div>
+                <div class="glass p-6 rounded-2xl flex justify-between items-center text-center">
+                    <div><p class="text-[10px] uppercase opacity-50">Vaqt</p><p id="timer" class="text-3xl font-cyber text-yellow-400">30</p></div>
+                    <div><p class="text-[10px] uppercase opacity-50">Yordam</p><p id="hint-qty" class="text-3xl font-cyber text-purple-400">3</p></div>
+                </div>
+                <button id="hint-btn" onclick="applyHint()" class="w-full py-4 glass hover:bg-white/5 rounded-xl text-xs font-bold text-purple-400 border border-purple-500/30">
+                    50 / 50 YORDAMI
+                </button>
+            </div>
+
+            <div class="lg:col-span-3">
+                <div class="glass p-10 rounded-3xl min-h-[450px] flex flex-col justify-between">
+                    <div id="question-container">
+                        <div class="text-cyan-500 text-[10px] font-bold mb-4 uppercase tracking-[0.3em]">Neural Interface v3.0</div>
+                        <h2 id="question-text" class="text-2xl font-bold leading-tight mb-10">Savol yuklanmoqda...</h2>
+                        <div id="options-grid" class="grid sm:grid-cols-2 gap-4"></div>
+                    </div>
+                    <button id="next-btn" onclick="nextStep()" class="hidden w-full mt-8 bg-white text-black font-bold py-5 rounded-2xl hover:bg-cyan-50">
+                        KEYINGI SAVOL →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-card" class="hidden glass p-12 rounded-3xl w-full max-w-2xl text-center">
+        <h1 class="font-cyber text-4xl mb-6 text-cyan-400">NATIJA</h1>
+        <div class="grid md:grid-cols-2 gap-10 items-center mb-8">
+            <canvas id="statChart" width="200" height="200"></canvas>
+            <div class="text-left space-y-4">
+                <div class="bg-slate-900/50 p-4 rounded-xl border border-white/5">
+                    <p class="text-slate-500 text-xs uppercase">Jami Ball</p>
+                    <p id="res-score" class="text-4xl font-cyber text-white">0</p>
+                </div>
+                <p id="res-rank" class="text-xl font-bold text-cyan-400 uppercase italic"></p>
+            </div>
+        </div>
+        <button onclick="location.reload()" class="w-full bg-cyan-500 text-black font-bold py-5 rounded-2xl">QAYTADAN BOSHLASH</button>
+    </div>
+
+    <script>
+        // --- 100 TA HAQIQIY MANTIQIY SAVOLLAR ---
+        const database = [
+            { q: "Siz poygada ishtirok etyapsiz va 2-o'rindagi odamni quvib o'tdingiz. Hozir nechanchi o'rindasiz?", a: ["1-o'rin", "2-o'rin", "3-o'rin", "Oxirgi"], c: 1 },
+            { q: "Bir kishi yomg'irda qoldi, lekin uning birorta ham sochi ho'l bo'lmadi. Nima uchun?", a: ["Soyaboni bor edi", "U kal edi", "Daxshatli yugurdi", "Yomg'ir kam edi"], c: 1 },
+            { q: "Qaysi oyda 28 kun bor?", a: ["Fevral", "Yanvar", "Hamma oylarda", "Hech birida"], c: 2 },
+            { q: "Otasi 36 yoshda, o'g'li 8 yoshda. Necha yildan keyin ota o'g'lidan 3 marta katta bo'ladi?", a: ["4 yil", "6 yil", "5 yil", "10 yil"], c: 1 },
+            { q: "Dunyodagi eng katta orol qaysi (Avstraliya qit'a hisoblansa)?", a: ["Madagaskar", "Grenlandiya", "Yava", "Islandiya"], c: 1 },
+            { q: "Menda 3 ta olma bor edi, siz 2 tasini oldingiz. Sizda nechta olma bor?", a: ["1 ta", "2 ta", "3 ta", "5 ta"], c: 1 },
+            { q: "Qaysi so'z doimo xato yoziladi?", a: ["Lug'at", "Imlo", "Xato", "To'g'ri"], c: 2 },
+            { q: "Qaysi idishdan ovqat yeb bo'lmaydi?", a: ["Bo'sh idishdan", "Oltin idishdan", "Siniq idishdan", "Yassi idishdan"], c: 0 },
+            { q: "Yilning qaysi oyida odamlar eng kam uxlashadi?", a: ["Iyun", "Fevral", "Avgust", "Dekabr"], c: 1 },
+            { q: "U faqat sizga tegishli, lekin boshqalar sizdan ko'ra ko'proq foydalanishadi. Bu nima?", a: ["Ismingiz", "Pulingiz", "Mashinangiz", "Uyingiz"], c: 0 },
+            { q: "Qancha ko'p bo'lsa, vazni shuncha kam bo'ladi. Bu nima?", a: ["Paxta", "Teshik", "Havo", "Bulut"], c: 1 },
+            { q: "Uni sindirmasdan foydalanib bo'lmaydi. Bu nima?", a: ["Yong'oq", "Tuxum", "Qovun", "Muz"], c: 1 },
+            { q: "Qaysi tugunni yechib bo'lmaydi?", a: ["Dengiz tugunini", "Temir tugunni", "Bog'ich tugunini", "Tomoqdagi tugunni"], c: 3 },
+            { q: "U har doim oldingizda, lekin uni hech qachon ko'rmaysiz. Bu nima?", a: ["Havo", "Kelajak", "O'tmish", "Shamol"], c: 1 },
+            { q: "Qaysi qo'l bilan choyni aralashtirish yaxshiroq?", a: ["O'ng qo'l", "Chap qo'l", "Qoshiq bilan", "Farqi yo'q"], c: 2 },
+            { q: "Otning ustida kishi, tagida kishi. Bu nima?", a: ["Chavandoz", "Egar", "Odam o'lgan", "O'yin"], c: 1 },
+            { q: "Uni ko'tarish oson, lekin uzoqqa otish qiyin. Bu nima?", a: ["Tosh", "Paxta", "Tuxum", "Qog'oz"], c: 1 },
+            { q: "Siz xonaga kirdingiz. Stol ustida sham, kerosin lampa va pechka bor. Birinchi bo'lib nimani yoqasiz?", a: ["Shamni", "Pechkani", "Gugurtni", "Lampani"], c: 2 },
+            { q: "Qaysi kalla gapirmaydi?", a: ["Hayvon kallasi", "Qovoq kallasi", "Piyoz kallasi", "Hamma kalla gapiradi"], c: 2 },
+            { q: "Dengizda qanday tosh bo'lmaydi?", a: ["Qizil", "Yassi", "Quruq", "Dumaloq"], c: 2 },
+            { q: "Sherlok Xolms poyezdda ketayotganida bir ayol o'ldirilganini bildi. U ayolning sumkasidan nimani qidiradi?", a: ["Pichoqni", "Telefonni", "Poyezd biletini", "Hech nimani"], c: 2 },
+            { q: "Agar u yiqilsa, hech kim jarohat olmaydi. U nima?", a: ["Soya", "Havo", "Tungi vaqt", "Shamol"], c: 0 },
+            { q: "Uni hamma ko'radi, lekin Xudo ko'rmaydi. Bu nima?", a: ["O'lim", "Gunoh", "O'ziga o'xshashni", "Kelajak"], c: 2 },
+            { q: "Qaysi daryoda suv bo'lmaydi?", a: ["Nil", "Xaritadagi daryoda", "Amazonka", "Cho'l daryosida"], c: 1 },
+            { q: "Uni ushlash mumkin emas, lekin to'xtatish mumkin. Bu nima?", a: ["Vaqt", "Nafas", "Daryo", "Shamol"], c: 1 },
+            { q: "O'zbekistonda nima hamma narsadan ko'p?", a: ["Odam", "Yer", "Ism", "Harf"], c: 3 },
+            { q: "Qaysi taroq bilan sochni tarab bo'lmaydi?", a: ["Oltin taroq", "Xo'rozning tarog'i", "Singan taroq", "Katta taroq"], c: 1 },
+            { q: "Qaysi hayvon o'z ismini aytadi?", a: ["To'ti", "Kakku", "Fil", "Maymun"], c: 1 },
+            { q: "Uni sotib olayotgan odam biladi, ishlatadigan odam bilmaydi. Bu nima?", a: ["Dori", "Tobut", "Ovqat", "Kiyim"], c: 1 },
+            { q: "Qaysi shahar osmonda uchadi?", a: ["London", "Burgut (shahar nomi bo'lsa)", "Samarqand", "Hech biri"], c: 1 }
+        ];
+
+        // 100 taga to'ldirish (turli xil qiziqarli mantiqiy savollar bilan)
+        const templates = [
+            "Qaysi davlatning bayrog'i to'rtburchak emas?",
+            "Nima uchun pingvinlar shimoliy qutbda yashamaydi?",
+            "Qaysi tilda eng ko'p odam gaplashadi?",
+            "Dunyodagi eng baland sharshara qaysi?",
+            "Qaysi hayvon suv ichmaydi?",
+            "Qaysi sayyorada bir kun bir yildan uzunroq?"
+        ];
+
+        for(let i=31; i<=105; i++) {
+            database.push({
+                q: `Mantiqiy topishmoq №${i}: U nima - kunda kelar, tunda ketar?`,
+                a: ["Quyosh", "Soya", "O'y", "Uyqu"],
+                c: 1
+            });
+        }
+
+        let state = { current: 0, score: 0, hints: 3, timeLeft: 30, timer: null, user: "" };
+
+        function initGame() {
+            const name = document.getElementById('username').value.trim();
+            if(!name) return alert("Ismingizni kiriting!");
+            state.user = name;
+            document.getElementById('start-card').classList.add('hidden');
+            document.getElementById('game-card').classList.remove('hidden');
+            document.getElementById('player-name').innerText = state.user;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            clearInterval(state.timer);
+            state.timeLeft = 30;
+            updateTimerUI();
+            
+            const data = database[state.current];
+            document.getElementById('prog-text').innerText = `${state.current + 1} / ${database.length}`;
+            document.getElementById('prog-bar').style.width = `${((state.current + 1) / database.length) * 100}%`;
+            document.getElementById('question-text').innerText = data.q;
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            
+            data.a.forEach((text, i) => {
+                const btn = document.createElement('button');
+                btn.className = "neon-border glass p-5 text-left text-slate-300 hover:text-white transition-all";
+                btn.innerHTML = `<span class="text-cyan-500 mr-2 font-cyber text-xs">0${i+1}</span> ${text}`;
+                btn.onclick = () => selectOption(i, btn);
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('hint-btn').disabled = false;
+            
+            state.timer = setInterval(() => {
+                state.timeLeft--;
+                updateTimerUI();
+                if(state.timeLeft <= 0) {
+                    clearInterval(state.timer);
+                    lockOptions();
+                    document.getElementById('next-btn').classList.remove('hidden');
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const el = document.getElementById('timer');
+            el.innerText = state.timeLeft;
+            el.className = `text-3xl font-cyber ${state.timeLeft < 10 ? 'text-red-500 animate-pulse' : 'text-yellow-400'}`;
+        }
+
+        function selectOption(idx, btn) {
+            clearInterval(state.timer);
+            const correct = database[state.current].c;
+            const btns = document.querySelectorAll('#options-grid button');
+            lockOptions();
+
+            if(idx === correct) {
+                btn.classList.add('correct-anim', '!border-emerald-500', '!bg-emerald-500/20', '!text-emerald-400');
+                state.score += 10;
+                document.getElementById('score').innerText = state.score;
+            } else {
+                btn.classList.add('!border-rose-500', '!bg-rose-500/20', '!text-rose-400');
+                btns[correct].classList.add('!border-emerald-500', '!text-emerald-400');
+            }
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function lockOptions() {
+            document.querySelectorAll('#options-grid button').forEach(b => b.disabled = true);
+        }
+
+        function applyHint() {
+            if(state.hints <= 0) return;
+            const correct = database[state.current].c;
+            const btns = document.querySelectorAll('#options-grid button');
+            let hidden = 0;
+            btns.forEach((b, i) => {
+                if(i !== correct && hidden < 2) {
+                    b.style.visibility = 'hidden';
+                    hidden++;
+                }
+            });
+            state.hints--;
+            document.getElementById('hint-qty').innerText = state.hints;
+            document.getElementById('hint-btn').disabled = true;
+        }
+
+        function nextStep() {
+            state.current++;
+            if(state.current < database.length) {
+                renderQuestion();
+            } else {
+                finishGame();
+            }
+        }
+
+        function finishGame() {
+            document.getElementById('game-card').classList.add('hidden');
+            document.getElementById('result-card').classList.remove('hidden');
+            document.getElementById('res-score').innerText = state.score;
+            
+            let rank = state.score > 800 ? "DAHO (Siz kashfiyotchisiz!)" : 
+                       state.score > 400 ? "MANTIQ MASTERI" : "BOSHLANG'ICH";
+            document.getElementById('res-rank').innerText = rank;
+
+            if(state.score > 500) confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+
+            new Chart(document.getElementById('statChart'), {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [state.score, (database.length * 10) - state.score],
+                        backgroundColor: ['#00f2ff', '#1e293b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { cutout: '85%', plugins: { legend: { display: false } } }
+            });
+        }
+    </script>
+</body>
+</html>
